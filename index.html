@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio · Library Dashboard Micro-animations</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+
+  :root{
+    /* sidebar */
+    --side-bg:#FAF9F6;
+    --side-border:#EDEBE5;
+    --nav-hover:#F1EFE8;
+
+    /* text */
+    --ink:#1A1917;
+    --ink-med:#5A574F;
+    --ink-mute:#9A968B;
+    --label:#A8A498;
+
+    /* active pill */
+    --active-bg:#1A1917;
+    --active-ink:#FFFFFF;
+    --active-accent:#B87333;    /* warm copper — reading */
+
+    /* main area — pure white */
+    --paper:#FFFFFF;
+    --block:#E9E7E1;
+    --block-alt:#F1EFE9;
+    --shimmer:#F6F4EE;
+    --line:#EDEBE5;
+
+    --notif:#D64545;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --serif:'Fraunces',Georgia,serif;
+
+    --bounce:cubic-bezier(.34,1.56,.64,1);
+    --smooth:cubic-bezier(.4,0,.2,1);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;}
+  .app{display:flex;min-height:100vh;}
+
+  /* ============================================================
+     SIDEBAR
+     ============================================================ */
+  .sidebar{
+    width:252px; flex-shrink:0;
+    background:var(--side-bg);
+    border-right:1px solid var(--side-border);
+    display:flex; flex-direction:column;
+    height:100vh; position:sticky; top:0;
+  }
+
+  /* workspace switcher */
+  .workspace{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 10px; margin:10px 8px 4px;
+    border-radius:9px; cursor:pointer;
+    transition:background .18s ease;
+  }
+  .workspace:hover{background:var(--nav-hover);}
+  .ws-logo{
+    width:32px;height:32px;border-radius:8px;
+    background:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff; flex-shrink:0;
+  }
+  .ws-logo svg{width:16px;height:16px;}
+  .ws-text{flex:1; min-width:0; line-height:1.2;}
+  .ws-text .a{font-size:11px; color:var(--ink-mute); font-weight:500;}
+  .ws-text .b{font-family:var(--serif); font-size:15px; color:var(--ink); font-weight:600; letter-spacing:-.005em;}
+  .ws-chev{display:flex; flex-direction:column; color:var(--ink-mute); gap:1px;}
+  .ws-chev svg{width:9px;height:9px;}
+  .workspace:hover .ws-chev-up{transform:translateY(-1px);}
+  .workspace:hover .ws-chev-dn{transform:translateY(1px);}
+  .ws-chev svg{transition:transform .25s var(--bounce);}
+
+  /* nav */
+  nav.rail{
+    flex:1; overflow-y:auto;
+    padding:6px 8px 12px;
+  }
+  nav.rail::-webkit-scrollbar{width:5px;}
+  nav.rail::-webkit-scrollbar-thumb{background:#DFDBCF; border-radius:3px;}
+
+  .section-label{
+    font-size:11px; color:var(--label); font-weight:500;
+    padding:16px 12px 6px;
+    letter-spacing:.005em;
+  }
+
+  .nav-item{
+    display:flex; align-items:center; gap:12px;
+    padding:8px 10px; margin:1px 0;
+    border-radius:8px;
+    color:var(--ink);
+    font-size:13.5px; font-weight:500;
+    cursor:pointer; position:relative;
+    text-decoration:none;
+    transition:background .14s ease, color .14s ease;
+    line-height:1;
+  }
+  .nav-item:hover{background:var(--nav-hover);}
+
+  .nav-icon{
+    width:22px;height:22px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; color:var(--ink);
+    position:relative;
+  }
+  .nav-icon svg{
+    width:19px;height:19px;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:1.6;
+    stroke-linecap:round; stroke-linejoin:round;
+    overflow:visible;
+  }
+
+  /* notification badge & dot */
+  .nav-badge{
+    margin-left:auto;
+    min-width:18px; height:18px; padding:0 5px;
+    border-radius:9px; background:var(--notif);
+    color:#fff; font-size:10.5px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+    letter-spacing:-.01em;
+    animation:pulseBadge 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseBadge{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.08);}
+  }
+  .nav-dot{
+    margin-left:auto;
+    width:6px;height:6px;border-radius:50%;
+    background:var(--notif);
+  }
+
+  /* ACTIVE PILL */
+  .nav-item.active{background:var(--active-bg); color:var(--active-ink);}
+  .nav-item.active .nav-icon{
+    width:22px;height:22px;border-radius:50%;
+    background:var(--active-accent);
+    color:#fff;
+  }
+  .nav-item.active .nav-icon svg{
+    width:12px;height:12px;
+    stroke-width:2.2;
+  }
+  .nav-item.active .nav-badge{background:#fff; color:var(--active-bg);}
+
+  /* "... More" row */
+  .nav-more{
+    display:flex; align-items:center; gap:12px;
+    padding:8px 10px; color:var(--label);
+    font-size:13px; cursor:pointer; border-radius:8px;
+  }
+  .nav-more:hover{background:var(--nav-hover); color:var(--ink-med);}
+  .nav-more .dots{width:22px; display:flex; justify-content:center;}
+  .nav-more svg{width:16px;height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+
+  .side-foot{
+    padding:10px 14px 14px;
+    display:flex; justify-content:flex-end;
+    border-top:1px solid var(--side-border);
+  }
+  .collapse-btn{
+    width:28px;height:28px; border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-mute); background:transparent; border:none;
+    cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .collapse-btn:hover{background:var(--nav-hover); color:var(--ink);}
+  .collapse-btn svg{width:14px;height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+
+  /* ============================================================
+     ICON MICRO-ANIMATIONS
+     each SVG part has transform-box:fill-box + transform-origin set;
+     hover on .nav-item triggers a delightful, small animation
+     ============================================================ */
+  .nav-icon svg *{
+    transform-box:fill-box;
+    transform-origin:center;
+    transition:transform .35s var(--bounce), opacity .25s ease, stroke-dashoffset .5s var(--smooth);
+  }
+
+  /* HOME — roof lifts */
+  .nav-item:hover .i-home-roof{transform:translateY(-1.5px);}
+
+  /* INBOX — paper drops in */
+  .i-inbox-paper{opacity:0; transform:translateY(-6px);}
+  .nav-item:hover .i-inbox-paper{opacity:1; transform:translateY(0); transition-delay:.05s;}
+
+  /* SPARKLES — big rotates, small ones twinkle in stagger */
+  .i-spark-big{transform-origin:center;}
+  .i-spark-s1,.i-spark-s2{opacity:.7; transform:scale(.6);}
+  .nav-item:hover .i-spark-big{transform:rotate(20deg) scale(1.08);}
+  .nav-item:hover .i-spark-s1{opacity:1; transform:scale(1.15); transition-delay:.08s;}
+  .nav-item:hover .i-spark-s2{opacity:1; transform:scale(1.15); transition-delay:.16s;}
+
+  /* CLOCK — minute hand ticks */
+  .i-clock-min, .i-clock-hour{transform-origin:12px 12px !important; transform-box:view-box !important;}
+  .nav-item:hover .i-clock-min{animation:tickMin 1.4s linear infinite;}
+  .nav-item:hover .i-clock-hour{animation:tickHour 6s linear infinite;}
+  @keyframes tickMin{
+    from{transform:rotate(0);}
+    to{transform:rotate(360deg);}
+  }
+  @keyframes tickHour{
+    from{transform:rotate(0);}
+    to{transform:rotate(360deg);}
+  }
+
+  /* HIGHLIGHTER — yellow stroke draws underneath */
+  .i-hl-stroke{
+    stroke:#F5C24A; stroke-width:2.5;
+    stroke-dasharray:14; stroke-dashoffset:14;
+    opacity:0;
+  }
+  .nav-item:hover .i-hl-stroke{
+    stroke-dashoffset:0; opacity:1;
+    transition:stroke-dashoffset .45s var(--smooth) .05s, opacity .2s ease;
+  }
+  .nav-item:hover .i-hl-body{transform:translate(1px,-1px);}
+
+  /* ARTICLES — lines "read in" one after another, top corner peels */
+  .i-file-corner{transform-origin:14px 4px !important; transform-box:view-box !important;}
+  .nav-item:hover .i-file-corner{transform:rotate(-10deg) translate(-1px,-.5px);}
+  .i-file-l1{stroke-dasharray:8;}
+  .i-file-l2{stroke-dasharray:8;}
+  .i-file-l3{stroke-dasharray:5;}
+  .nav-item:hover .i-file-l1{animation:readLine .35s cubic-bezier(.4,0,.2,1);}
+  .nav-item:hover .i-file-l2{animation:readLine .35s cubic-bezier(.4,0,.2,1) .08s both;}
+  .nav-item:hover .i-file-l3{animation:readLine .3s cubic-bezier(.4,0,.2,1) .16s both;}
+  @keyframes readLine{
+    from{stroke-dashoffset:8;}
+    to{stroke-dashoffset:0;}
+  }
+
+  /* BOOK — right page turns */
+  .i-book-right{transform-origin:12px 12px !important; transform-box:view-box !important;}
+  .nav-item:hover .i-book-right{transform:perspective(60px) rotateY(-25deg);}
+
+  /* PODCASTS — symmetric stereo waves from both cups */
+  .i-hp-wave-r,.i-hp-wave-r2,.i-hp-wave-l,.i-hp-wave-l2{
+    opacity:0;
+    transform-box:fill-box;
+    transform-origin:center;
+  }
+  .nav-item:hover .i-hp-wave-r{animation:hpR 1.5s ease-out infinite;}
+  .nav-item:hover .i-hp-wave-r2{animation:hpR 1.5s ease-out infinite .5s;}
+  .nav-item:hover .i-hp-wave-l{animation:hpL 1.5s ease-out infinite;}
+  .nav-item:hover .i-hp-wave-l2{animation:hpL 1.5s ease-out infinite .5s;}
+  @keyframes hpR{
+    0%{opacity:0; transform:translateX(0) scale(.4);}
+    30%{opacity:.85;}
+    100%{opacity:0; transform:translateX(2.5px) scale(1.5);}
+  }
+  @keyframes hpL{
+    0%{opacity:0; transform:translateX(0) scale(.4);}
+    30%{opacity:.85;}
+    100%{opacity:0; transform:translateX(-2.5px) scale(1.5);}
+  }
+
+  /* PDFs — corner flips + red format badge fades in */
+  .i-pdf-corner{transform-origin:14px 4px !important; transform-box:view-box !important;}
+  .nav-item:hover .i-pdf-corner{transform:rotate(-10deg);}
+  .i-pdf-badge{
+    opacity:0;
+    transform:scale(.5) translateY(2px);
+    transform-origin:center; transform-box:fill-box;
+    transition:transform .35s var(--bounce) .1s, opacity .25s ease .1s;
+  }
+  .nav-item:hover .i-pdf-badge{
+    opacity:1;
+    transform:scale(1) translateY(0);
+  }
+
+  /* TAG — calm tilt, holds while hovered */
+  .i-tag-body{transform-origin:2.5px 2.5px !important; transform-box:view-box !important;}
+  .nav-item:hover .i-tag-body{transform:rotate(-7deg);}
+
+  /* COLLECTIONS — paper peeks up out of the folder pocket */
+  .i-fold-paper{
+    opacity:0;
+    transform:translateY(4px);
+    transform-origin:center; transform-box:fill-box;
+    transition:transform .4s var(--bounce), opacity .2s ease;
+  }
+  .nav-item:hover .i-fold-paper{
+    opacity:1;
+    transform:translateY(-2.5px);
+  }
+  .nav-item:hover .i-fold-front{transform:translateY(.5px);}
+
+  /* AUTHORS — user2 slides in, then user1 does a tiny "hello" bob */
+  .i-user2-body,.i-user2-head{
+    transform:translateX(-4px);
+    opacity:.35;
+    transition:transform .4s var(--bounce), opacity .25s ease;
+  }
+  .nav-item:hover .i-user2-body,
+  .nav-item:hover .i-user2-head{
+    transform:translateX(0);
+    opacity:1;
+  }
+  .i-user1-head{
+    transform-origin:9px 7px !important;
+    transform-box:view-box !important;
+  }
+  .nav-item:hover .i-user1-head{animation:userGreet .45s ease-in-out .18s;}
+  @keyframes userGreet{
+    0%,100%{transform:scale(1) translateY(0);}
+    50%{transform:scale(1.08) translateY(-.5px);}
+  }
+
+  /* SEARCH — magnifier zooms in, a "hit" dot pops inside the lens */
+  .i-search{
+    transform-origin:11px 11px !important;
+    transform-box:view-box !important;
+    transition:transform .4s var(--bounce);
+  }
+  .nav-item:hover .i-search{transform:scale(1.12);}
+  .i-search-hit{
+    opacity:0;
+    transform:scale(.2);
+    transform-origin:11px 11px !important;
+    transform-box:view-box !important;
+    transition:transform .3s var(--bounce) .12s, opacity .2s ease .12s;
+  }
+  .nav-item:hover .i-search-hit{
+    opacity:1;
+    transform:scale(1);
+  }
+
+  /* SETTINGS — rotates one detent (45°) and holds, like a click into place */
+  .i-gear{
+    transform-origin:12px 12px !important;
+    transform-box:view-box !important;
+    transition:transform .55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .nav-item:hover .i-gear{transform:rotate(45deg);}
+
+  /* respect reduced motion */
+  @media (prefers-reduced-motion:reduce){
+    .nav-icon svg *{transition:none !important; animation:none !important;}
+    .nav-badge{animation:none;}
+  }
+
+  /* ============================================================
+     MAIN — pure white, text-free skeleton
+     ============================================================ */
+  main.stage{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column;
+    background:var(--paper);
+  }
+
+  .topbar{
+    height:60px; flex-shrink:0;
+    display:flex; align-items:center; padding:0 32px;
+    gap:12px;
+    border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+  .tb-crumb{display:flex; align-items:center; gap:10px;}
+  .tb-crumb .sk{border-radius:5px;}
+  .tb-crumb .c1{width:60px; height:11px;}
+  .tb-crumb .c2{width:5px; height:5px; border-radius:50%; opacity:.5;}
+  .tb-crumb .c3{width:120px; height:11px;}
+  .tb-search{margin-left:24px; width:320px; height:34px; border-radius:8px;}
+  .tb-grow{flex:1;}
+  .tb-btn{width:34px; height:34px; border-radius:8px;}
+  .tb-avatar{width:32px; height:32px; border-radius:50%;}
+
+  .content{
+    padding:28px 32px 60px;
+    overflow-y:auto; flex:1;
+  }
+
+  /* skeleton shimmer */
+  .sk{
+    background:linear-gradient(100deg, var(--block) 30%, var(--shimmer) 45%, var(--block) 60%);
+    background-size:250% 100%;
+    border-radius:5px;
+    animation:shimmer 3.6s ease-in-out infinite;
+    display:block;
+  }
+  @keyframes shimmer{
+    0%{background-position:120% 0;}
+    100%{background-position:-20% 0;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .sk{animation:none; background:var(--block);}
+  }
+
+  /* page lead */
+  .page-lead{display:flex; align-items:center; justify-content:space-between; margin-bottom:26px;}
+  .lead-l{display:flex; flex-direction:column; gap:9px;}
+  .lead-title{width:200px; height:24px; border-radius:6px;}
+  .lead-sub{width:300px; height:10px;}
+  .lead-r{display:flex; gap:8px;}
+  .lead-r .sk{width:36px; height:36px; border-radius:8px;}
+  .lead-r .sk.wide{width:110px;}
+  .lead-r .sk.dark{background:linear-gradient(100deg,#2A2822 30%,#3A362E 45%,#2A2822 60%); background-size:250% 100%;}
+
+  /* HERO ROW — big continue-reading card + stat column */
+  .hero-row{display:grid; grid-template-columns:1.7fr 1fr; gap:16px; margin-bottom:16px;}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+  }
+
+  .hero-card{
+    display:flex; gap:22px; align-items:center;
+  }
+  .hero-cover{
+    width:120px; height:170px; border-radius:6px;
+    background:linear-gradient(135deg, #E0DDD3 0%, #F1EEE5 100%);
+    flex-shrink:0;
+    position:relative;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,.04),
+      0 4px 12px rgba(0,0,0,.05);
+  }
+  .hero-cover::before{
+    content:''; position:absolute; left:0; top:20%; bottom:20%; width:3px;
+    background:rgba(0,0,0,.06); border-radius:2px;
+  }
+  .hero-body{flex:1; display:flex; flex-direction:column; gap:12px;}
+  .hero-eyebrow{display:flex; gap:6px; align-items:center;}
+  .hero-eyebrow .sk{height:9px; border-radius:5px;}
+  .hero-eyebrow .a{width:52px;}
+  .hero-eyebrow .b{width:6px;height:6px;border-radius:50%;}
+  .hero-eyebrow .c{width:70px;}
+  .hero-title-a{width:82%; height:20px; border-radius:6px;}
+  .hero-title-b{width:60%; height:20px; border-radius:6px; margin-bottom:6px;}
+  .hero-author{width:130px; height:10px;}
+  .hero-progress{
+    margin-top:10px; height:6px; border-radius:3px;
+    background:var(--block-alt); position:relative; overflow:hidden;
+  }
+  .hero-progress::after{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:64%;
+    background:var(--ink); border-radius:3px;
+  }
+  .hero-progress-meta{display:flex; justify-content:space-between; margin-top:8px;}
+  .hero-progress-meta .sk{width:44px; height:9px;}
+
+  /* stat column */
+  .stat-col{display:flex; flex-direction:column; gap:16px;}
+  .stat-card{padding:18px 20px;}
+  .stat-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .stat-lbl{width:70px; height:10px;}
+  .stat-mn{width:14px; height:14px; border-radius:4px; opacity:.5;}
+  .stat-value{width:80px; height:24px; margin-bottom:8px; border-radius:6px;}
+  .stat-delta{width:100px; height:9px;}
+
+  /* streak visualization */
+  .streak-dots{display:flex; gap:5px; margin-top:14px;}
+  .streak-dots span{
+    width:12px; height:12px; border-radius:3px;
+    background:var(--block-alt);
+  }
+  .streak-dots span.on{background:var(--ink);}
+  .streak-dots span.half{background:#8D8A82;}
+
+  /* CARDS ROW — recently added */
+  .cards-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:16px;
+  }
+  .rc-card{
+    padding:16px;
+  }
+  .rc-cover{
+    width:100%; aspect-ratio:3/4;
+    border-radius:6px;
+    background:linear-gradient(135deg, #E5E2D8 0%, #F0EDE4 100%);
+    margin-bottom:14px;
+    position:relative;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,.03),
+      0 3px 8px rgba(0,0,0,.04);
+  }
+  .rc-cover::before{
+    content:''; position:absolute; left:0; top:16%; bottom:16%; width:2px;
+    background:rgba(0,0,0,.05); border-radius:2px;
+  }
+  /* second card variant */
+  .rc-card:nth-child(2) .rc-cover{background:linear-gradient(135deg,#DDD6C6 0%, #ECE6D6 100%);}
+  .rc-card:nth-child(3) .rc-cover{background:linear-gradient(135deg,#D8D8D3 0%, #EBEBE6 100%);}
+  .rc-card:nth-child(4) .rc-cover{background:linear-gradient(135deg,#E4DDD1 0%, #F0EAE0 100%);}
+
+  .rc-title{width:90%; height:12px; margin-bottom:8px; border-radius:4px;}
+  .rc-title-b{width:60%; height:12px; margin-bottom:12px; border-radius:4px;}
+  .rc-meta{display:flex; align-items:center; gap:8px;}
+  .rc-avatar{width:16px; height:16px; border-radius:50%;}
+  .rc-author{flex:1; width:70%; height:8px;}
+  .rc-dot{width:3px; height:3px; border-radius:50%; opacity:.4;}
+  .rc-time{width:32px; height:8px;}
+
+  /* BOTTOM ROW */
+  .bottom-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+
+  .list-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .list-head .a{width:120px; height:14px;}
+  .list-head .b{width:60px; height:24px; border-radius:6px;}
+
+  /* highlights feed - quote style */
+  .quote-row{padding:14px 0 14px 14px; border-bottom:1px solid var(--line); position:relative;}
+  .quote-row:last-child{border-bottom:none;}
+  .quote-row::before{
+    content:''; position:absolute; left:0; top:16px; bottom:16px; width:2px;
+    background:var(--active-accent); border-radius:2px;
+    opacity:.65;
+  }
+  .quote-row .q1{width:95%; height:9px; margin-bottom:8px;}
+  .quote-row .q2{width:80%; height:9px; margin-bottom:8px;}
+  .quote-row .q3{width:45%; height:9px; margin-bottom:12px;}
+  .quote-attr{display:flex; align-items:center; gap:8px;}
+  .quote-attr .a{width:14px; height:14px; border-radius:3px;}
+  .quote-attr .b{width:90px; height:8px;}
+  .quote-attr .dot{width:3px;height:3px;border-radius:50%; opacity:.4;}
+  .quote-attr .c{width:40px; height:8px;}
+
+  /* chart card */
+  .chart-body{
+    height:180px; position:relative; margin-top:6px;
+  }
+  .chart-body svg{width:100%; height:100%; display:block;}
+  .chart-grid{position:absolute; left:0; right:0; height:1px; background:var(--line); opacity:.6;}
+  .chart-x{display:flex; justify-content:space-between; margin-top:14px;}
+  .chart-x .sk{width:26px; height:8px;}
+  .chart-legend{display:flex; gap:16px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
+  .lg-item{display:flex; align-items:center; gap:8px;}
+  .lg-dot{width:8px;height:8px;border-radius:50%;}
+  .lg-lbl{width:50px; height:8px;}
+
+  @media (max-width:1200px){
+    .hero-row{grid-template-columns:1fr;}
+    .cards-row{grid-template-columns:repeat(2,1fr);}
+    .bottom-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================== SIDEBAR ================== -->
+  <aside class="sidebar" aria-label="Primary">
+
+    <div class="workspace" tabindex="0">
+      <div class="ws-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4v16l4-3 4 3 4-3 4 3V4z"/>
+        </svg>
+      </div>
+      <div class="ws-text">
+        <div class="a">Personal</div>
+        <div class="b">Folio</div>
+      </div>
+      <div class="ws-chev">
+        <svg class="ws-chev-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        <svg class="ws-chev-dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+
+    <nav class="rail">
+
+      <a class="nav-item active" data-key="home">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path class="i-home-roof" d="M3 10.5 L12 3 L21 10.5"/>
+            <path class="i-home-body" d="M5 10 v10 a1 1 0 0 0 1 1 h4 v-7 h4 v7 h4 a1 1 0 0 0 1-1 v-10"/>
+          </svg>
+        </span>
+        Home
+      </a>
+
+      <a class="nav-item" data-key="inbox">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <rect class="i-inbox-paper" x="9" y="4" width="6" height="4" rx="1" fill="currentColor" opacity=".85"/>
+            <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+            <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+          </svg>
+        </span>
+        Inbox
+        <span class="nav-dot"></span>
+      </a>
+
+      <div class="section-label">Read</div>
+
+      <a class="nav-item" data-key="foryou">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path class="i-spark-big" d="M12 3 L13.5 8.5 L19 10 L13.5 11.5 L12 17 L10.5 11.5 L5 10 L10.5 8.5 Z"/>
+            <path class="i-spark-s1" d="M19 15 L19.6 16.6 L21.2 17.2 L19.6 17.8 L19 19.4 L18.4 17.8 L16.8 17.2 L18.4 16.6 Z"/>
+            <path class="i-spark-s2" d="M5.5 4 L5.9 5.1 L7 5.5 L5.9 5.9 L5.5 7 L5.1 5.9 L4 5.5 L5.1 5.1 Z"/>
+          </svg>
+        </span>
+        For you
+      </a>
+
+      <a class="nav-item" data-key="later">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <line class="i-clock-hour" x1="12" y1="12" x2="12" y2="7"/>
+            <line class="i-clock-min" x1="12" y1="12" x2="15" y2="14"/>
+          </svg>
+        </span>
+        Later
+        <span class="nav-badge">12</span>
+      </a>
+
+      <a class="nav-item" data-key="highlights">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path class="i-hl-body" d="M9 11 L4 16 v4 h4 l5-5"/>
+            <path class="i-hl-body" d="M22 12 L14 4 L9 9 a2 2 0 0 0 0 2.8 l3.2 3.2 a2 2 0 0 0 2.8 0 L20 10"/>
+            <line class="i-hl-stroke" x1="3" y1="22" x2="14" y2="22"/>
+          </svg>
+        </span>
+        Highlights
+      </a>
+
+      <div class="section-label">Library</div>
+
+      <a class="nav-item" data-key="articles">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 2 H6 a2 2 0 0 0-2 2 v16 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2-2 V8 z"/>
+            <path class="i-file-corner" d="M14 2 L14 8 L20 8"/>
+            <line class="i-file-l1" x1="8" y1="13" x2="16" y2="13"/>
+            <line class="i-file-l2" x1="8" y1="16" x2="16" y2="16"/>
+            <line class="i-file-l3" x1="8" y1="19" x2="13" y2="19"/>
+          </svg>
+        </span>
+        Articles
+      </a>
+
+      <a class="nav-item" data-key="books">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 4 h6 a4 4 0 0 1 4 4 v13 a3 3 0 0 0-3-3 H2 z"/>
+            <path class="i-book-right" d="M22 4 h-6 a4 4 0 0 0-4 4 v13 a3 3 0 0 1 3-3 h7 z"/>
+          </svg>
+        </span>
+        Books
+      </a>
+
+      <a class="nav-item" data-key="podcasts">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 18 v-6 a9 9 0 0 1 18 0 v6"/>
+            <path d="M21 19 a2 2 0 0 1-2 2 h-1 a2 2 0 0 1-2-2 v-3 a2 2 0 0 1 2-2 h3 z"/>
+            <path d="M3 19 a2 2 0 0 0 2 2 h1 a2 2 0 0 0 2-2 v-3 a2 2 0 0 0-2-2 H3 z"/>
+            <!-- right cup waves -->
+            <circle class="i-hp-wave-r" cx="19" cy="17.5" r="2"/>
+            <circle class="i-hp-wave-r2" cx="19" cy="17.5" r="2"/>
+            <!-- left cup waves (mirrored) -->
+            <circle class="i-hp-wave-l" cx="5" cy="17.5" r="2"/>
+            <circle class="i-hp-wave-l2" cx="5" cy="17.5" r="2"/>
+          </svg>
+        </span>
+        Podcasts
+      </a>
+
+      <a class="nav-item" data-key="pdfs">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 2 H6 a2 2 0 0 0-2 2 v16 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2-2 V8 z"/>
+            <path class="i-pdf-corner" d="M14 2 L14 8 L20 8"/>
+            <rect class="i-pdf-badge" x="7.5" y="14" width="9" height="4.5" rx="1" fill="#E85C41" stroke="none"/>
+          </svg>
+        </span>
+        PDFs
+      </a>
+
+      <div class="section-label">Organize</div>
+
+      <a class="nav-item" data-key="tags">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <g class="i-tag-body">
+              <path d="M20.59 13.41 l-7.17 7.17 a2 2 0 0 1-2.83 0 L2 12 V2 h10 l8.59 8.59 a2 2 0 0 1 0 2.82 z"/>
+              <circle cx="7" cy="7" r="1" fill="currentColor" stroke="none"/>
+            </g>
+          </svg>
+        </span>
+        Tags
+      </a>
+
+      <a class="nav-item" data-key="collections">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4 h5 l2 3 h9 a2 2 0 0 1 2 2 v11 H2 V6 a2 2 0 0 1 2-2 z"/>
+            <!-- paper hides inside; peeks up on hover -->
+            <rect class="i-fold-paper" x="9" y="9" width="6" height="5" rx=".5"/>
+            <path class="i-fold-front" d="M22 10 H2 v9 a2 2 0 0 0 2 2 h16 a2 2 0 0 0 2-2 z"/>
+          </svg>
+        </span>
+        Collections
+      </a>
+
+      <a class="nav-item" data-key="authors">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M17 21 v-2 a4 4 0 0 0-4-4 H5 a4 4 0 0 0-4 4 v2"/>
+            <circle class="i-user1-head" cx="9" cy="7" r="4"/>
+            <path class="i-user2-body" d="M23 21 v-2 a4 4 0 0 0-3-3.87"/>
+            <path class="i-user2-head" d="M16 3.13 a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        Authors
+      </a>
+
+      <div class="nav-more">
+        <span class="dots">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+        </span>
+        More
+      </div>
+
+      <div class="section-label">Configure</div>
+
+      <a class="nav-item" data-key="search">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <g class="i-search">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </g>
+            <circle class="i-search-hit" cx="11" cy="11" r="1.6" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        Search
+      </a>
+
+      <a class="nav-item" data-key="settings">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <g class="i-gear">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15 a1.65 1.65 0 0 0 .33 1.82 l.06.06 a2 2 0 0 1 0 2.83 a2 2 0 0 1-2.83 0 l-.06-.06 a1.65 1.65 0 0 0-1.82-.33 a1.65 1.65 0 0 0-1 1.51 V21 a2 2 0 0 1-2 2 a2 2 0 0 1-2-2 v-.09 A1.65 1.65 0 0 0 9 19.4 a1.65 1.65 0 0 0-1.82.33 l-.06.06 a2 2 0 0 1-2.83 0 a2 2 0 0 1 0-2.83 l.06-.06 a1.65 1.65 0 0 0 .33-1.82 a1.65 1.65 0 0 0-1.51-1 H3 a2 2 0 0 1-2-2 a2 2 0 0 1 2-2 h.09 A1.65 1.65 0 0 0 4.6 9 a1.65 1.65 0 0 0-.33-1.82 l-.06-.06 a2 2 0 0 1 0-2.83 a2 2 0 0 1 2.83 0 l.06.06 a1.65 1.65 0 0 0 1.82.33 H9 a1.65 1.65 0 0 0 1-1.51 V3 a2 2 0 0 1 2-2 a2 2 0 0 1 2 2 v.09 a1.65 1.65 0 0 0 1 1.51 a1.65 1.65 0 0 0 1.82-.33 l.06-.06 a2 2 0 0 1 2.83 0 a2 2 0 0 1 0 2.83 l-.06.06 a1.65 1.65 0 0 0-.33 1.82 V9 a1.65 1.65 0 0 0 1.51 1 H21 a2 2 0 0 1 2 2 a2 2 0 0 1-2 2 h-.09 a1.65 1.65 0 0 0-1.51 1 z"/>
+            </g>
+          </svg>
+        </span>
+        Settings
+      </a>
+
+    </nav>
+
+    <div class="side-foot">
+      <button class="collapse-btn" aria-label="Collapse">
+        <svg viewBox="0 0 24 24"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================== MAIN ================== -->
+  <main class="stage">
+
+    <div class="topbar">
+      <div class="tb-crumb">
+        <span class="sk c1"></span>
+        <span class="sk c2"></span>
+        <span class="sk c3"></span>
+      </div>
+      <span class="sk tb-search"></span>
+      <span class="tb-grow"></span>
+      <span class="sk tb-btn"></span>
+      <span class="sk tb-btn"></span>
+      <span class="sk tb-avatar"></span>
+    </div>
+
+    <div class="content">
+
+      <!-- page lead -->
+      <div class="page-lead">
+        <div class="lead-l">
+          <span class="sk lead-title"></span>
+          <span class="sk lead-sub"></span>
+        </div>
+        <div class="lead-r">
+          <span class="sk"></span>
+          <span class="sk"></span>
+          <span class="sk wide dark"></span>
+        </div>
+      </div>
+
+      <!-- HERO: current book + stats -->
+      <div class="hero-row">
+        <div class="card hero-card">
+          <div class="hero-cover"></div>
+          <div class="hero-body">
+            <div class="hero-eyebrow">
+              <span class="sk a"></span>
+              <span class="sk b"></span>
+              <span class="sk c"></span>
+            </div>
+            <span class="sk hero-title-a"></span>
+            <span class="sk hero-title-b"></span>
+            <span class="sk hero-author"></span>
+            <div class="hero-progress"></div>
+            <div class="hero-progress-meta">
+              <span class="sk"></span>
+              <span class="sk"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-col">
+          <div class="card stat-card">
+            <div class="stat-head">
+              <span class="sk stat-lbl"></span>
+              <span class="sk stat-mn"></span>
+            </div>
+            <span class="sk stat-value"></span>
+            <span class="sk stat-delta"></span>
+            <div class="streak-dots">
+              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+              <span class="half"></span><span class="on"></span><span class="on"></span>
+              <span></span><span class="on"></span><span></span>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-head">
+              <span class="sk stat-lbl"></span>
+              <span class="sk stat-mn"></span>
+            </div>
+            <span class="sk stat-value"></span>
+            <span class="sk stat-delta"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENTLY ADDED -->
+      <div class="cards-row">
+        <div class="card rc-card">
+          <div class="rc-cover"></div>
+          <span class="sk rc-title"></span>
+          <span class="sk rc-title-b"></span>
+          <div class="rc-meta">
+            <span class="sk rc-avatar"></span>
+            <span class="sk rc-author"></span>
+            <span class="sk rc-dot"></span>
+            <span class="sk rc-time"></span>
+          </div>
+        </div>
+        <div class="card rc-card">
+          <div class="rc-cover"></div>
+          <span class="sk rc-title"></span>
+          <span class="sk rc-title-b"></span>
+          <div class="rc-meta">
+            <span class="sk rc-avatar"></span>
+            <span class="sk rc-author"></span>
+            <span class="sk rc-dot"></span>
+            <span class="sk rc-time"></span>
+          </div>
+        </div>
+        <div class="card rc-card">
+          <div class="rc-cover"></div>
+          <span class="sk rc-title"></span>
+          <span class="sk rc-title-b"></span>
+          <div class="rc-meta">
+            <span class="sk rc-avatar"></span>
+            <span class="sk rc-author"></span>
+            <span class="sk rc-dot"></span>
+            <span class="sk rc-time"></span>
+          </div>
+        </div>
+        <div class="card rc-card">
+          <div class="rc-cover"></div>
+          <span class="sk rc-title"></span>
+          <span class="sk rc-title-b"></span>
+          <div class="rc-meta">
+            <span class="sk rc-avatar"></span>
+            <span class="sk rc-author"></span>
+            <span class="sk rc-dot"></span>
+            <span class="sk rc-time"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: highlights + chart -->
+      <div class="bottom-row">
+        <div class="card">
+          <div class="list-head">
+            <span class="sk a"></span>
+            <span class="sk b"></span>
+          </div>
+          <div class="quote-row">
+            <span class="sk q1"></span>
+            <span class="sk q2"></span>
+            <span class="sk q3"></span>
+            <div class="quote-attr">
+              <span class="sk a"></span>
+              <span class="sk b"></span>
+              <span class="sk dot"></span>
+              <span class="sk c"></span>
+            </div>
+          </div>
+          <div class="quote-row">
+            <span class="sk q1"></span>
+            <span class="sk q2"></span>
+            <div class="quote-attr">
+              <span class="sk a"></span>
+              <span class="sk b"></span>
+              <span class="sk dot"></span>
+              <span class="sk c"></span>
+            </div>
+          </div>
+          <div class="quote-row">
+            <span class="sk q1"></span>
+            <span class="sk q2"></span>
+            <span class="sk q3"></span>
+            <div class="quote-attr">
+              <span class="sk a"></span>
+              <span class="sk b"></span>
+              <span class="sk dot"></span>
+              <span class="sk c"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="list-head">
+            <span class="sk a"></span>
+            <span class="sk b"></span>
+          </div>
+          <div class="chart-body">
+            <div class="chart-grid" style="top:20%"></div>
+            <div class="chart-grid" style="top:50%"></div>
+            <div class="chart-grid" style="top:80%"></div>
+            <svg viewBox="0 0 500 180" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#B87333" stop-opacity=".18"/>
+                  <stop offset="100%" stop-color="#B87333" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,120 C50,110 80,60 130,70 C180,80 210,130 260,110 C310,90 340,40 390,50 C440,60 470,90 500,75 L500,180 L0,180 Z" fill="url(#fill)"/>
+              <path d="M0,120 C50,110 80,60 130,70 C180,80 210,130 260,110 C310,90 340,40 390,50 C440,60 470,90 500,75" fill="none" stroke="#B87333" stroke-width="2"/>
+              <path d="M0,140 C50,135 80,120 130,125 C180,130 210,150 260,140 C310,130 340,110 390,115 C440,120 470,135 500,130" fill="none" stroke="#D4D0C4" stroke-width="1.5" stroke-dasharray="3 4"/>
+            </svg>
+          </div>
+          <div class="chart-x">
+            <span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span>
+          </div>
+          <div class="chart-legend">
+            <div class="lg-item"><span class="lg-dot" style="background:#B87333;"></span><span class="sk lg-lbl"></span></div>
+            <div class="lg-item"><span class="lg-dot" style="background:#D4D0C4;"></span><span class="sk lg-lbl"></span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
